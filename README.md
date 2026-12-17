@@ -33,13 +33,22 @@ La API queda en `http://localhost:3000`.
    NODE_ENV=development
    PORT=3000
    DATABASE_URL=postgresql://postgres:postgres@localhost:5432/star_wars_movies?schema=public
+   JWT_SECRET=cambiar-por-un-secreto-aleatorio-de-al-menos-32-caracteres
+   ADMIN_EMAIL=admin@example.com
+   ADMIN_PASSWORD=cambiar-esta-password
    ```
 
-   | Variable       | Descripción                                       | Por defecto   |
-   | -------------- | ------------------------------------------------- | ------------- |
-   | `NODE_ENV`     | `development`, `test` o `production`              | `development` |
-   | `PORT`         | Puerto HTTP                                       | `3000`        |
-   | `DATABASE_URL` | Cadena de conexión a PostgreSQL (obligatoria)     | -             |
+   | Variable                   | Descripción                                                          | Por defecto   |
+   | -------------------------- | -------------------------------------------------------------------- | ------------- |
+   | `NODE_ENV`                 | `development`, `test` o `production`                                 | `development` |
+   | `PORT`                     | Puerto HTTP                                                          | `3000`        |
+   | `DATABASE_URL`             | Cadena de conexión a PostgreSQL (obligatoria)                        | -             |
+   | `JWT_SECRET`               | Secreto para firmar los JWT, mínimo 32 caracteres (obligatoria)      | -             |
+   | `JWT_EXPIRES_IN_SECONDS`   | Vigencia del token de acceso                                         | `3600`        |
+   | `AUTH_RATE_LIMIT`          | Máximo de requests a `sign-up` y `login` por IP en la ventana        | `5`           |
+   | `AUTH_RATE_WINDOW_SECONDS` | Ventana del límite anterior                                          | `60`          |
+   | `ADMIN_EMAIL`              | Email del admin inicial (opcional, va junto con `ADMIN_PASSWORD`)    | -             |
+   | `ADMIN_PASSWORD`           | Password del admin inicial, mínimo 8 caracteres                      | -             |
 
    La app valida el entorno al arrancar y falla con un mensaje claro si falta algo.
 
@@ -60,6 +69,16 @@ La API queda en `http://localhost:3000`.
 
 - Swagger: `http://localhost:3000/docs`
 - Catálogo de errores: `GET /api/v1/errors`
+
+## Autenticación y roles
+
+- `POST /api/v1/auth/sign-up`: crea un usuario con rol `USER`. El rol nunca se acepta desde el request (un campo `role` devuelve 400). Un email repetido devuelve 409.
+- `POST /api/v1/auth/login`: devuelve un JWT (`accessToken`, `tokenType`, `expiresIn`). Las credenciales inválidas devuelven siempre el mismo 401, exista o no el email.
+- Las rutas protegidas esperan `Authorization: Bearer <token>`. Sin token o con token inválido o vencido responden 401; con un rol insuficiente, 403.
+- Los usuarios `ADMIN` salen únicamente del seed: si `ADMIN_EMAIL` y `ADMIN_PASSWORD` están definidos, la app crea ese admin al arrancar si todavía no existe (no modifica uno existente).
+- `sign-up` y `login` tienen un límite de requests por IP más bajo que el resto (`AUTH_RATE_LIMIT` por `AUTH_RATE_WINDOW_SECONDS`). Al superarlo responden 429 `RATE_LIMITED` con el header `Retry-After`.
+
+Con Docker, el admin y el secreto se pasan por entorno: `ADMIN_EMAIL=... ADMIN_PASSWORD=... JWT_SECRET=... docker compose up --build`. Si no se define `JWT_SECRET`, compose usa un valor solo para desarrollo.
 
 ## Errores y trazabilidad
 
