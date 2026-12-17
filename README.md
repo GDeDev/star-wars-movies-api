@@ -53,6 +53,10 @@ La API queda en `http://localhost:3000`.
    | `JWT_EXPIRES_IN_SECONDS`   | Vigencia del token de acceso                                         | `3600`        |
    | `AUTH_RATE_LIMIT`          | Máximo de requests a `sign-up` y `login` por IP en la ventana        | `5`           |
    | `AUTH_RATE_WINDOW_SECONDS` | Ventana del límite anterior                                          | `60`          |
+   | `RATE_LIMIT`               | Máximo de requests por IP en la ventana (todas las rutas)            | `100`         |
+   | `RATE_WINDOW_SECONDS`      | Ventana del rate limit global                                        | `60`          |
+   | `BODY_LIMIT`               | Tamaño máximo del body (`100kb`, `1mb`, ...)                         | `100kb`       |
+   | `CORS_ORIGINS`             | Orígenes permitidos por CORS, separados por coma (vacío: CORS off)   | -             |
    | `SWAPI_BASE_URL`           | URL base de la API de Star Wars                                      | `https://swapi.dev/api` |
    | `SWAPI_TIMEOUT_MS`         | Timeout de cada request a la API externa (mínimo 100)                | `5000`        |
    | `SYNC_CRON`                | Expresión cron de la sincronización programada (vacío la desactiva)  | `0 3 * * *`   |
@@ -121,6 +125,14 @@ Las películas se cargan desde la API pública de Star Wars (`https://swapi.dev/
   | Timeout                                          | 504 `EXTERNAL_TIMEOUT`         |
   | No responde, 5xx o 429                           | 503 `EXTERNAL_UNAVAILABLE`     |
   | Redirección, 4xx, respuesta inválida o demasiado grande | 502 `EXTERNAL_BAD_RESPONSE` |
+
+## Seguridad HTTP y health check
+
+- **Rate limit global** por IP: `RATE_LIMIT` requests cada `RATE_WINDOW_SECONDS` (por defecto 100 por minuto). Al superarlo responde 429 `RATE_LIMITED` con el header `Retry-After`. Corre antes de la autenticación. `sign-up` y `login` tienen además su límite más bajo (`AUTH_RATE_LIMIT`). El contador es en memoria y por IP: detrás de un proxy hay que configurar `trust proxy`, y con varias instancias cada una cuenta por separado.
+- **Helmet** agrega las cabeceras de seguridad estándar. Solo `/docs` relaja la política de contenido, porque Swagger UI necesita scripts inline.
+- **Tamaño del body**: `BODY_LIMIT` (por defecto `100kb`). Si se supera responde 413 `PAYLOAD_TOO_LARGE`.
+- **CORS** está desactivado. Solo se habilita si se define `CORS_ORIGINS` con una lista de orígenes separados por coma; se permiten únicamente esos.
+- **`GET /health`** informa el estado de la app y de la base de datos (`SELECT 1` con timeout de 1 s). Responde 200 con la base arriba y 503 `SERVICE_UNAVAILABLE` si no responde. Vive fuera de `/api/v1`, es público y no cuenta para el rate limit.
 
 ## Errores y trazabilidad
 
