@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module'
 import { ErrorsModule } from './errors/errors.module'
 import { MoviesModule } from './movies/movies.module'
 import { PrismaModule } from './prisma/prisma.module'
+import { StarWarsSyncModule } from './star-wars-sync/star-wars-sync.module'
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { PrismaModule } from './prisma/prisma.module'
     PrismaModule,
     AuthModule,
     MoviesModule,
+    StarWarsSyncModule,
     ErrorsModule,
   ],
 })
