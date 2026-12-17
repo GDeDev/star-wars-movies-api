@@ -21,6 +21,13 @@ export type NewMovie = Pick<
   | 'releaseDate'
 >
 
+export type ExternalMovie = NewMovie & { externalId: string }
+
+export interface UpsertResult {
+  created: number
+  updated: number
+}
+
 export type MovieChanges = Partial<NewMovie>
 
 export const MOVIE_SORT_FIELDS = [

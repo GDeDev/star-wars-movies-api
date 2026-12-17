@@ -17,6 +17,7 @@ function setup() {
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    upsert: jest.fn((args: unknown) => args),
   }
   const prisma = {
     movie,
@@ -67,6 +68,41 @@ describe('PrismaMovieRepository', () => {
       expect(movie.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where }),
       )
+    })
+  })
+
+  describe('upsertByExternalId', () => {
+    const film = (externalId: string) => ({
+      externalId,
+      title: `Film ${externalId}`,
+      episodeId: 1,
+      openingCrawl: 'crawl',
+      director: 'director',
+      producer: 'producer',
+      releaseDate: new Date('1977-05-25'),
+    })
+
+    it('upserts every movie by its external id and counts created and updated', async () => {
+      const { movie, repository } = setup()
+      movie.findMany.mockResolvedValue([{ externalId: 'a' }])
+
+      const result = await repository.upsertByExternalId([
+        film('a'),
+        film('b'),
+        film('c'),
+      ])
+
+      expect(movie.findMany).toHaveBeenCalledWith({
+        where: { externalId: { in: ['a', 'b', 'c'] } },
+        select: { externalId: true },
+      })
+      expect(movie.upsert).toHaveBeenCalledTimes(3)
+      expect(movie.upsert).toHaveBeenCalledWith({
+        where: { externalId: 'b' },
+        create: film('b'),
+        update: film('b'),
+      })
+      expect(result).toEqual({ created: 2, updated: 1 })
     })
   })
 
