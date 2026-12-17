@@ -1,7 +1,15 @@
-import { Controller, HttpCode, HttpStatus, Post } from '@nestjs/common'
-import { CommandBus } from '@nestjs/cqrs'
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+} from '@nestjs/common'
+import { CommandBus, QueryBus } from '@nestjs/cqrs'
 import {
   ApiBadGatewayResponse,
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiForbiddenResponse,
@@ -17,6 +25,9 @@ import { SyncTrigger, Role } from '@prisma/client'
 import { Roles } from '../auth/decorators'
 import { ErrorResponseDto } from '../errors/error-response.dto'
 import { UpsertResult } from '../movies/domain/movie'
+import { PaginationQueryDto } from '../shared/pagination-query.dto'
+import { ListSyncRunsQuery } from './list-sync-runs'
+import { SyncRunPageDto } from './sync-run.dto'
 import { SyncMoviesCommand } from './sync-movies'
 
 export class SyncResultDto {
@@ -30,7 +41,10 @@ export class SyncResultDto {
 @ApiTags('movies')
 @Controller('movies/sync')
 export class SyncController {
-  constructor(private readonly commands: CommandBus) {}
+  constructor(
+    private readonly commands: CommandBus,
+    private readonly queries: QueryBus,
+  ) {}
 
   @Roles(Role.ADMIN)
   @Post()
@@ -63,5 +77,24 @@ export class SyncController {
   })
   sync(): Promise<UpsertResult> {
     return this.commands.execute(new SyncMoviesCommand(SyncTrigger.MANUAL))
+  }
+
+  @Roles(Role.ADMIN)
+  @Get('history')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'List past synchronizations (admin only)',
+    description:
+      'Newest first. Each run shows its origin (MANUAL or CRON), status, dates and counts.',
+  })
+  @ApiOkResponse({ type: SyncRunPageDto })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'VALIDATION_FAILED. Invalid page or limit.',
+  })
+  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
+  @ApiForbiddenResponse({ type: ErrorResponseDto })
+  history(@Query() { page, limit }: PaginationQueryDto) {
+    return this.queries.execute(new ListSyncRunsQuery(page, limit))
   }
 }
