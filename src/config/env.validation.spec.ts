@@ -1,14 +1,20 @@
 import 'reflect-metadata'
 import { NodeEnv, validateEnv } from './env.validation'
 
-const validConfig = { DATABASE_URL: 'postgresql://user:pass@localhost:5432/db' }
+const validConfig = {
+  DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+  JWT_SECRET: 'x'.repeat(32),
+}
 
 describe('validateEnv', () => {
-  it('applies defaults for NODE_ENV and PORT', () => {
+  it('applies defaults for optional settings', () => {
     const env = validateEnv(validConfig)
 
     expect(env.NODE_ENV).toBe(NodeEnv.Development)
     expect(env.PORT).toBe(3000)
+    expect(env.JWT_EXPIRES_IN_SECONDS).toBe(3600)
+    expect(env.AUTH_RATE_LIMIT).toBe(5)
+    expect(env.AUTH_RATE_WINDOW_SECONDS).toBe(60)
   })
 
   it('converts PORT from string to number', () => {
@@ -18,7 +24,9 @@ describe('validateEnv', () => {
   })
 
   it('fails when DATABASE_URL is missing', () => {
-    expect(() => validateEnv({})).toThrow('DATABASE_URL')
+    expect(() => validateEnv({ ...validConfig, DATABASE_URL: '' })).toThrow(
+      'DATABASE_URL',
+    )
   })
 
   it('fails when NODE_ENV is not a known value', () => {
@@ -29,5 +37,53 @@ describe('validateEnv', () => {
 
   it('fails when PORT is out of range', () => {
     expect(() => validateEnv({ ...validConfig, PORT: '70000' })).toThrow('PORT')
+  })
+
+  it('fails when JWT_SECRET is missing or shorter than 32 characters', () => {
+    expect(() =>
+      validateEnv({ DATABASE_URL: validConfig.DATABASE_URL }),
+    ).toThrow('JWT_SECRET')
+    expect(() => validateEnv({ ...validConfig, JWT_SECRET: 'short' })).toThrow(
+      'JWT_SECRET',
+    )
+  })
+
+  describe('admin seed', () => {
+    it('accepts a valid email and password pair', () => {
+      const env = validateEnv({
+        ...validConfig,
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: 'longenough',
+      })
+
+      expect(env.ADMIN_EMAIL).toBe('admin@example.com')
+    })
+
+    it('treats empty values as not configured', () => {
+      const env = validateEnv({
+        ...validConfig,
+        ADMIN_EMAIL: '',
+        ADMIN_PASSWORD: '',
+      })
+
+      expect(env.ADMIN_EMAIL).toBeUndefined()
+      expect(env.ADMIN_PASSWORD).toBeUndefined()
+    })
+
+    it('fails when only one of email and password is set', () => {
+      expect(() =>
+        validateEnv({ ...validConfig, ADMIN_EMAIL: 'admin@example.com' }),
+      ).toThrow('must be set together')
+    })
+
+    it('fails when the admin password is too short', () => {
+      expect(() =>
+        validateEnv({
+          ...validConfig,
+          ADMIN_EMAIL: 'admin@example.com',
+          ADMIN_PASSWORD: 'short',
+        }),
+      ).toThrow('ADMIN_PASSWORD')
+    })
   })
 })
