@@ -27,6 +27,7 @@ function setup() {
     start: jest.fn().mockResolvedValue({ id: 'run-1' }),
     complete: jest.fn(),
     fail: jest.fn(),
+    list: jest.fn(),
   }
   const lock = new SyncLock()
   const handler = new SyncMoviesHandler(

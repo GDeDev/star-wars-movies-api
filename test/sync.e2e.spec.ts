@@ -1,7 +1,7 @@
 import { INestApplication, Logger } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
-import { SyncTrigger } from '@prisma/client'
+import { SyncStatus, SyncTrigger } from '@prisma/client'
 import request from 'supertest'
 import { AuthModule } from '../src/auth/auth.module'
 import { configureApp } from '../src/bootstrap/configure-app'
@@ -11,7 +11,10 @@ import { MovieRepository } from '../src/movies/domain/movie.repository'
 import { MoviesModule } from '../src/movies/movies.module'
 import { StarWarsClient } from '../src/star-wars-sync/star-wars.client'
 import { StarWarsSyncModule } from '../src/star-wars-sync/star-wars-sync.module'
-import { SyncRunRepository } from '../src/star-wars-sync/sync-run.repository'
+import {
+  SyncRun,
+  SyncRunRepository,
+} from '../src/star-wars-sync/sync-run.repository'
 import { UserRepository } from '../src/users/user.repository'
 import {
   InMemoryMovieRepository,
@@ -60,6 +63,29 @@ class RecordingSyncRuns extends SyncRunRepository {
 
   async fail(id: string, errorCode: string) {
     Object.assign(this.runs[Number(id)], { status: 'FAILED', errorCode })
+  }
+
+  async list({ page, limit }: { page: number; limit: number }) {
+    const newestFirst = this.runs
+      .map((run, index): SyncRun => ({
+        id: String(index),
+        trigger: run.trigger,
+        status: run.status as SyncStatus,
+        errorCode: run.errorCode ?? null,
+        created: run.result?.created ?? 0,
+        updated: run.result?.updated ?? 0,
+        startedAt: new Date(Date.UTC(2026, 0, 1, 0, index)),
+        finishedAt:
+          run.status === 'RUNNING'
+            ? null
+            : new Date(Date.UTC(2026, 0, 1, 0, index, 30)),
+      }))
+      .reverse()
+
+    return {
+      total: newestFirst.length,
+      items: newestFirst.slice((page - 1) * limit, page * limit),
+    }
   }
 }
 
@@ -233,5 +259,77 @@ describe('POST /api/v1/movies/sync (HTTP)', () => {
       client.behavior = async () => films
       await sync(adminToken).expect(200)
     })
+  })
+
+  describe('GET /api/v1/movies/sync/history', () => {
+    const history = (token?: string, query = '') => {
+      const test = http().get(`/api/v1/movies/sync/history${query}`)
+      return token ? test.set('Authorization', `Bearer ${token}`) : test
+    }
+
+    it('answers 401 without a token and 403 to a regular user', async () => {
+      await history().expect(401)
+      await history(userToken).expect(403)
+    })
+
+    it('lists runs newest first with origin, status, dates and counts', async () => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation()
+      await sync(adminToken).expect(200)
+      client.behavior = async () => {
+        throw new AppException('EXTERNAL_TIMEOUT')
+      }
+      await sync(adminToken).expect(504)
+      await runs.start('CRON')
+
+      const response = await history(adminToken).expect(200)
+
+      expect(response.body.data).toEqual([
+        expect.objectContaining({
+          trigger: 'CRON',
+          status: 'RUNNING',
+          finishedAt: null,
+        }),
+        expect.objectContaining({
+          trigger: 'MANUAL',
+          status: 'FAILED',
+          errorCode: 'EXTERNAL_TIMEOUT',
+        }),
+        {
+          id: expect.any(String),
+          trigger: 'MANUAL',
+          status: 'COMPLETED',
+          errorCode: null,
+          created: 0,
+          updated: 3,
+          startedAt: expect.any(String),
+          finishedAt: expect.any(String),
+        },
+      ])
+      expect(response.body.meta).toEqual({
+        page: 1,
+        limit: 10,
+        total: 3,
+        totalPages: 1,
+      })
+    })
+
+    it('paginates the history', async () => {
+      for (let i = 0; i < 3; i++) await runs.start('CRON')
+
+      const response = await history(adminToken, '?page=2&limit=2').expect(200)
+
+      expect(response.body.data).toHaveLength(1)
+      expect(response.body.meta).toMatchObject({ page: 2, limit: 2, total: 3 })
+      expect(response.body.meta.totalPages).toBe(2)
+    })
+
+    it.each(['page=0', 'limit=101', 'limit=abc', 'unknown=1'])(
+      'rejects the query %s with 400 VALIDATION_FAILED',
+      async (query) => {
+        const response = await history(adminToken, `?${query}`).expect(400)
+
+        expect(response.body.code).toBe('VALIDATION_FAILED')
+      },
+    )
   })
 })
