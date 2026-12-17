@@ -117,6 +117,7 @@ Las películas se cargan desde la API pública de Star Wars (`https://swapi.dev/
 - `POST /api/v1/movies/sync` (solo `ADMIN`) ejecuta la sincronización y responde 200 con `{ "created": n, "updated": n }`. Sin token responde 401 y con rol `USER`, 403.
 - Un cron ejecuta el mismo comando (`SYNC_CRON`, por defecto todos los días a las 03:00; un valor vacío lo desactiva). Cada ejecución, manual o por cron, queda registrada en la tabla `SyncRun`.
 - Es idempotente: cada película se identifica por su `url` en la API externa (`externalId`), así que ejecutarlo dos veces no crea duplicados. Las películas creadas a mano no se tocan.
+- `GET /api/v1/movies/sync/history` (solo `ADMIN`) lista las ejecuciones, de la más nueva a la más vieja, con `page` y `limit` como en el listado de películas. Cada una muestra el origen (`MANUAL` o `CRON`), el estado (`RUNNING`, `COMPLETED` o `FAILED`), `startedAt` y `finishedAt`, las cantidades `created` y `updated` y, si falló, el `errorCode`.
 - Si ya hay una sincronización en curso responde 409 `SYNC_ALREADY_RUNNING`. El control es en memoria y asume una sola instancia de la API (limitación conocida).
 - El cliente externo usa un timeout (`SWAPI_TIMEOUT_MS`), no sigue redirecciones, limita el tamaño de la respuesta, valida los datos que recibe y traduce sus fallas a códigos propios, sin filtrar detalles internos:
 
