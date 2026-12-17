@@ -1,4 +1,11 @@
-import { Movie, MovieChanges, MovieListQuery, NewMovie } from './movie'
+import {
+  ExternalMovie,
+  Movie,
+  MovieChanges,
+  MovieListQuery,
+  NewMovie,
+  UpsertResult,
+} from './movie'
 
 export abstract class MovieRepository {
   abstract list(
@@ -8,4 +15,5 @@ export abstract class MovieRepository {
   abstract create(movie: NewMovie): Promise<Movie>
   abstract update(id: string, changes: MovieChanges): Promise<Movie | null>
   abstract delete(id: string): Promise<boolean>
+  abstract upsertByExternalId(movies: ExternalMovie[]): Promise<UpsertResult>
 }

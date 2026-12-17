@@ -30,6 +30,7 @@ function createRepository(): jest.Mocked<MovieRepository> {
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    upsertByExternalId: jest.fn(),
   }
 }
 

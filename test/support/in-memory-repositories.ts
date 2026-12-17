@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { AppException } from '../../src/errors/app.exception'
 import {
+  ExternalMovie,
   Movie,
   MovieChanges,
   MovieListQuery,
   NewMovie,
+  UpsertResult,
 } from '../../src/movies/domain/movie'
 import { MovieRepository } from '../../src/movies/domain/movie.repository'
 import { NewUser, User, UserRepository } from '../../src/users/user.repository'
@@ -84,5 +86,35 @@ export class InMemoryMovieRepository extends MovieRepository {
 
   async delete(id: string): Promise<boolean> {
     return this.movies.delete(id)
+  }
+
+  async upsertByExternalId(movies: ExternalMovie[]): Promise<UpsertResult> {
+    const result = { created: 0, updated: 0 }
+
+    for (const incoming of movies) {
+      const existing = [...this.movies.values()].find(
+        (movie) => movie.externalId === incoming.externalId,
+      )
+      if (existing) {
+        this.movies.set(existing.id, {
+          ...existing,
+          ...incoming,
+          updatedAt: new Date(),
+        })
+        result.updated++
+      } else {
+        const now = new Date()
+        const created: Movie = {
+          id: randomUUID(),
+          createdAt: now,
+          updatedAt: now,
+          ...incoming,
+        }
+        this.movies.set(created.id, created)
+        result.created++
+      }
+    }
+
+    return result
   }
 }

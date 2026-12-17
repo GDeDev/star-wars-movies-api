@@ -5,6 +5,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
+  IsUrl,
   IsString,
   Max,
   Min,
@@ -50,6 +51,17 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   AUTH_RATE_WINDOW_SECONDS: number = 60
+
+  @IsUrl({ require_tld: false, protocols: ['http', 'https'] })
+  SWAPI_BASE_URL: string = 'https://swapi.dev/api'
+
+  @IsInt()
+  @Min(100)
+  SWAPI_TIMEOUT_MS: number = 5000
+
+  /** Cron expression for the scheduled sync. An empty value disables it. */
+  @IsString()
+  SYNC_CRON: string = '0 3 * * *'
 
   @emptyToUndefined
   @IsOptional()

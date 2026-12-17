@@ -154,6 +154,29 @@ describe('AllExceptionsFilter', () => {
     expect(JSON.stringify(json.mock.calls[0][0])).not.toContain('secret.host')
   })
 
+  it('keeps the catalog message and drops details for a 5xx AppException', () => {
+    const { host, status, json } = setup()
+
+    filter.catch(
+      new AppException(
+        'EXTERNAL_UNAVAILABLE',
+        'connect ECONNREFUSED 10.0.0.9',
+        {
+          host: 'swapi.internal',
+        },
+      ),
+      host,
+    )
+
+    expect(status).toHaveBeenCalledWith(503)
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 503,
+      code: 'EXTERNAL_UNAVAILABLE',
+      message: 'The Star Wars API is unavailable.',
+      traceId: 'trace-1234',
+    })
+  })
+
   it('logs 5xx errors with the trace id and 4xx errors not at all', () => {
     filter.catch(new Error('boom'), setup().host)
     filter.catch(new NotFoundException(), setup().host)

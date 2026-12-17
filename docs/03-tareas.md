@@ -7,8 +7,8 @@ Cada bloque es una rama corta desde `main`, un PR y un merge commit. Cada commit
 | 1 | `docs/spec` | Spec, plan y tareas | Todos | Mergeado |
 | 2 | `chore/project-setup` | Proyecto Nest, config validada, `.env.example`, Prisma, Docker (API y Postgres), ESLint y Prettier, CI, bootstrap con versionado `/api/v1`, trace id, filtro global de errores y catálogo de códigos con `GET /api/v1/errors` | P6, P7, P8, P9, P10, P11, P18, R12 (parcial) | Mergeado (falta `.env.example`) |
 | 3 | `feat/auth` | Usuarios, sign-up, login, JWT, roles, seed del admin, Swagger de auth | R1, R2, R3, P5, P16 | Mergeado |
-| 4 | `feat/movies` | CRUD con CQRS, permisos por rol, paginación, matriz de permisos HTTP, Swagger de movies | R4, R5, R6, R7, R8, P17 | En revisión |
-| 5 | `feat/star-wars-sync` | Cliente SWAPI robusto, comando de sync, endpoint (ADMIN), cron, idempotencia | R9, P12 | Pendiente |
+| 4 | `feat/movies` | CRUD con CQRS, permisos por rol, paginación, matriz de permisos HTTP, Swagger de movies | R4, R5, R6, R7, R8, P17 | Mergeado |
+| 5 | `feat/star-wars-sync` | Cliente SWAPI robusto, comando de sync, endpoint (ADMIN), cron, idempotencia | R9, P12 | En revisión |
 | 6 | `feat/api-hardening` | Rate limiting con 429, Helmet, límite de body, health check con la base | P2, P3 | Pendiente |
 | 7 | `feat/sync-history` | Historial de sincronizaciones | P4 | Pendiente |
 | 8 | `docs/final-readme` | README con diagrama, `docs/ai-workflow.md`, ADRs en `docs/adr/`, export de `docs/openapi.json`, link a Swagger, auditoría final contra la consigna | R11, R12, R13, P1, P13, P14, P15 | Pendiente |

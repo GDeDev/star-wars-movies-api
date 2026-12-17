@@ -63,6 +63,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   private resolve(exception: unknown): ResolvedError {
     if (exception instanceof AppException) {
+      if (ERROR_CODES[exception.code].status >= 500) {
+        return {
+          code: exception.code,
+          message: ERROR_CODES[exception.code].description,
+        }
+      }
       return {
         code: exception.code,
         message: exception.message,
