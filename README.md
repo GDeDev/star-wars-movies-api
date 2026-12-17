@@ -2,7 +2,78 @@
 
 API REST en NestJS para gestionar películas, alimentada con la API pública de Star Wars. Todas las rutas de negocio viven bajo `/api/v1`.
 
-> Este README se completa en el último bloque del proyecto (diagrama, endpoints, decisiones y enlace al export de Swagger). Mientras tanto cubre cómo levantar y probar el proyecto en local.
+## Contenido
+
+- [Documentación de la API](#documentación)
+- [Arquitectura](#arquitectura)
+- [Endpoints](#endpoints)
+- [Ejecución con Docker](#ejecución-con-docker) y [en local](#ejecución-en-local)
+- [Decisiones de arquitectura](docs/adr/) y [proceso de desarrollo con IA](docs/ai-workflow.md)
+- [Spec](docs/01-spec.md), [plan](docs/02-plan.md) y [tareas](docs/03-tareas.md)
+
+## Arquitectura
+
+Capas livianas: los controllers traducen HTTP a commands y queries (CQRS), los handlers contienen la lógica y dependen de puertos de repositorio, y Prisma solo aparece en la infraestructura.
+
+```mermaid
+flowchart LR
+  Client([Cliente]) --> Http["Middleware: trace id, Helmet, rate limit"]
+  Http --> Guards["JwtAuthGuard + RolesGuard"]
+  Guards --> Auth[auth]
+  Guards --> Movies[movies]
+  Guards --> Sync[star-wars-sync]
+  Http --> Health[health]
+  Http --> Errors[errors]
+
+  Auth -->|commands| UserRepo[(UserRepository)]
+  Movies -->|commands y queries| MovieRepo[(MovieRepository)]
+  Sync -->|SyncMovies| MovieRepo
+  Sync --> RunRepo[(SyncRunRepository)]
+  UserRepo --> DB[(PostgreSQL)]
+  MovieRepo --> DB
+  RunRepo --> DB
+  Health --> DB
+
+  Cron[Cron SYNC_CRON] -->|SyncMovies| Sync
+  Sync -->|HTTP con timeout| Swapi[[swapi.dev]]
+  Filter["Filtro global de errores"] -.-> Client
+```
+
+Flujo de la sincronización (el endpoint y el cron ejecutan el mismo comando):
+
+```mermaid
+sequenceDiagram
+  participant T as Admin o cron
+  participant S as SyncMovies
+  participant X as API de Star Wars
+  participant D as PostgreSQL
+  T->>S: ejecutar
+  S->>S: ¿hay una en curso? (si sí: 409)
+  S->>D: crear SyncRun RUNNING
+  S->>X: GET /films
+  X-->>S: películas
+  S->>D: upsert por externalId
+  S->>D: SyncRun COMPLETED (created, updated)
+  Note over S,D: si algo falla: SyncRun FAILED con errorCode
+```
+
+## Endpoints
+
+| Método y ruta                  | Acceso     | Descripción                              |
+| ------------------------------ | ---------- | ---------------------------------------- |
+| `POST /api/v1/auth/sign-up`    | Público    | Registro (siempre con rol `USER`)        |
+| `POST /api/v1/auth/login`      | Público    | Login, devuelve el JWT                   |
+| `GET /api/v1/movies`           | Público    | Lista paginada                           |
+| `GET /api/v1/movies/:id`       | `USER`     | Detalle                                  |
+| `POST /api/v1/movies`          | `ADMIN`    | Crear                                    |
+| `PATCH /api/v1/movies/:id`     | `ADMIN`    | Actualizar                               |
+| `DELETE /api/v1/movies/:id`    | `ADMIN`    | Eliminar                                 |
+| `POST /api/v1/movies/sync`     | `ADMIN`    | Sincronizar con la API de Star Wars      |
+| `GET /api/v1/movies/sync/history` | `ADMIN` | Historial de sincronizaciones            |
+| `GET /api/v1/errors`           | Público    | Catálogo de códigos de error             |
+| `GET /health`                  | Público    | Estado de la app y de la base            |
+
+El detalle completo (esquemas, errores y Bearer auth) está en Swagger.
 
 ## Requisitos
 
@@ -80,7 +151,8 @@ La API queda en `http://localhost:3000`.
 
 ## Documentación
 
-- Swagger: `http://localhost:3000/docs`
+- Swagger UI: `http://localhost:3000/docs` (con la API levantada). Para probar las rutas protegidas, hacer login y pegar el token en "Authorize".
+- Export OpenAPI: [`docs/openapi.json`](docs/openapi.json), importable en Postman o Insomnia. Se regenera con `npm run docs:openapi` y la CI falla si quedó desactualizado.
 - Catálogo de errores: `GET /api/v1/errors`
 
 ## Autenticación y roles
@@ -162,4 +234,4 @@ npm run format:check
 npm run build
 ```
 
-La CI (`.github/workflows/ci.yml`) corre formato, lint, tests con cobertura y build en cada PR.
+La CI (`.github/workflows/ci.yml`) corre formato, lint, tests con cobertura, build y la verificación de `docs/openapi.json` en cada PR.
