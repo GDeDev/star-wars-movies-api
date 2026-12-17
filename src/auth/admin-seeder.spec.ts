@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config'
 import { Role } from '@prisma/client'
+import { AppException } from '../errors/app.exception'
 import { User, UserRepository } from '../users/user.repository'
 import { AdminSeeder } from './admin-seeder'
 import { PasswordHasher } from './password-hasher'
@@ -50,6 +51,28 @@ describe('AdminSeeder', () => {
     await seeder.onApplicationBootstrap()
 
     expect(users.create).not.toHaveBeenCalled()
+  })
+
+  it('keeps starting when another instance created the admin first', async () => {
+    const { users, seeder } = setup({
+      ADMIN_EMAIL: 'admin@example.com',
+      ADMIN_PASSWORD: 'admin-password',
+    })
+    users.create.mockRejectedValue(new AppException('EMAIL_ALREADY_EXISTS'))
+
+    await expect(seeder.onApplicationBootstrap()).resolves.toBeUndefined()
+  })
+
+  it('fails startup on any other error', async () => {
+    const { users, seeder } = setup({
+      ADMIN_EMAIL: 'admin@example.com',
+      ADMIN_PASSWORD: 'admin-password',
+    })
+    users.create.mockRejectedValue(new Error('database down'))
+
+    await expect(seeder.onApplicationBootstrap()).rejects.toThrow(
+      'database down',
+    )
   })
 
   it('does nothing when the admin variables are not configured', async () => {
