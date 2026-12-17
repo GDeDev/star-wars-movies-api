@@ -80,6 +80,23 @@ La API queda en `http://localhost:3000`.
 
 Con Docker, el admin y el secreto se pasan por entorno: `ADMIN_EMAIL=... ADMIN_PASSWORD=... JWT_SECRET=... docker compose up --build`. Si no se define `JWT_SECRET`, compose usa un valor solo para desarrollo.
 
+## Películas
+
+Todas las rutas viven bajo `/api/v1/movies`. Los permisos siguen la consigna:
+
+| Ruta                | Quién puede                | Sin permiso             |
+| ------------------- | -------------------------- | ----------------------- |
+| `GET /movies`       | Público (la consigna no lo restringe) | -            |
+| `GET /movies/:id`   | Solo rol `USER`            | 401 sin token, 403 `ADMIN` |
+| `POST /movies`      | Solo `ADMIN`               | 401 sin token, 403 `USER`  |
+| `PATCH /movies/:id` | Solo `ADMIN`               | 401 sin token, 403 `USER`  |
+| `DELETE /movies/:id`| Solo `ADMIN` (responde 204) | 401 sin token, 403 `USER` |
+
+- El detalle es solo para `USER`, tal como lo dice la consigna ("Usuarios Regulares"): un `ADMIN` recibe 403.
+- `GET /movies` acepta `page` (por defecto 1), `limit` (por defecto 10, máximo 100), `search` (por título, sin distinguir mayúsculas), `sortBy` (`title`, `releaseDate`, `episodeId`, `createdAt`) y `order` (`asc` o `desc`). Un valor inválido devuelve 400 `VALIDATION_FAILED`. La respuesta trae `data` y `meta` (`page`, `limit`, `total`, `totalPages`).
+- `PATCH` es parcial y exige al menos un campo. Un id inexistente devuelve 404 y un id que no es UUID, 400.
+- `releaseDate` se envía como fecha ISO 8601 (por ejemplo `1977-05-25`).
+
 ## Errores y trazabilidad
 
 Toda respuesta de error tiene la forma:
