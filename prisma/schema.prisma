@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SyncTrigger {
+  MANUAL
+  CRON
+}
+
+enum SyncStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+}
+
+model Movie {
+  id           String   @id @default(uuid())
+  externalId   String?  @unique
+  title        String
+  episodeId    Int
+  openingCrawl String
+  director     String
+  producer     String
+  releaseDate  DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SyncRun {
+  id         String      @id @default(uuid())
+  trigger    SyncTrigger
+  status     SyncStatus  @default(RUNNING)
+  errorCode  String?
+  created    Int         @default(0)
+  updated    Int         @default(0)
+  startedAt  DateTime    @default(now())
+  finishedAt DateTime?
+}
