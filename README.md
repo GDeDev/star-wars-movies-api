@@ -27,7 +27,13 @@ La API queda en `http://localhost:3000`.
    npm install
    ```
 
-2. Crear un archivo `.env` en la raíz (nunca se commitea) con estos valores:
+2. Crear el archivo `.env` (nunca se commitea) a partir de `.env.example`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Valores de ejemplo (cambiar `JWT_SECRET` y la password del admin):
 
    ```dotenv
    NODE_ENV=development
