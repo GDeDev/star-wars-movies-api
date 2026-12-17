@@ -18,7 +18,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ErrorResponseDto } from '../errors/error-response.dto'
-import { AuthThrottlerGuard } from './auth-throttler.guard'
+import { RateLimitGuard } from '../security/rate-limit.guard'
 import { LoginCommand } from './commands/login.command'
 import { AccessToken } from './commands/login.handler'
 import { SignUpCommand } from './commands/sign-up.command'
@@ -34,7 +34,7 @@ import { LoginDto, SignUpDto } from './dto/credentials.dto'
     'RATE_LIMITED. Too many attempts from this IP; see the Retry-After header.',
 })
 @Public()
-@UseGuards(AuthThrottlerGuard)
+@UseGuards(RateLimitGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly commands: CommandBus) {}
