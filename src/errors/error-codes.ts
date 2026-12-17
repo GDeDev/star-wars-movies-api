@@ -34,6 +34,10 @@ export const ERROR_CODES = {
     status: HttpStatus.CONFLICT,
     description: 'A user with this email already exists.',
   },
+  SYNC_ALREADY_RUNNING: {
+    status: HttpStatus.CONFLICT,
+    description: 'A synchronization is already in progress.',
+  },
   PAYLOAD_TOO_LARGE: {
     status: HttpStatus.PAYLOAD_TOO_LARGE,
     description: 'The request body exceeds the allowed size.',
@@ -45,6 +49,18 @@ export const ERROR_CODES = {
   INTERNAL_ERROR: {
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     description: 'An unexpected error occurred.',
+  },
+  EXTERNAL_BAD_RESPONSE: {
+    status: HttpStatus.BAD_GATEWAY,
+    description: 'The Star Wars API returned an invalid response.',
+  },
+  EXTERNAL_UNAVAILABLE: {
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    description: 'The Star Wars API is unavailable.',
+  },
+  EXTERNAL_TIMEOUT: {
+    status: HttpStatus.GATEWAY_TIMEOUT,
+    description: 'The Star Wars API did not respond in time.',
   },
 } as const satisfies Record<string, { status: number; description: string }>
 
