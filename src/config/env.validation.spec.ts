@@ -15,6 +15,25 @@ describe('validateEnv', () => {
     expect(env.JWT_EXPIRES_IN_SECONDS).toBe(3600)
     expect(env.AUTH_RATE_LIMIT).toBe(5)
     expect(env.AUTH_RATE_WINDOW_SECONDS).toBe(60)
+    expect(env.SWAPI_BASE_URL).toBe('https://swapi.dev/api')
+    expect(env.SWAPI_TIMEOUT_MS).toBe(5000)
+    expect(env.SYNC_CRON).toBe('0 3 * * *')
+  })
+
+  it('lets an empty SYNC_CRON disable the scheduled sync', () => {
+    expect(validateEnv({ ...validConfig, SYNC_CRON: '' }).SYNC_CRON).toBe('')
+  })
+
+  it('fails when SWAPI_BASE_URL is not an http(s) URL', () => {
+    expect(() =>
+      validateEnv({ ...validConfig, SWAPI_BASE_URL: 'ftp://swapi.dev' }),
+    ).toThrow('SWAPI_BASE_URL')
+  })
+
+  it('fails when SWAPI_TIMEOUT_MS is too small', () => {
+    expect(() =>
+      validateEnv({ ...validConfig, SWAPI_TIMEOUT_MS: '5' }),
+    ).toThrow('SWAPI_TIMEOUT_MS')
   })
 
   it('converts PORT from string to number', () => {
