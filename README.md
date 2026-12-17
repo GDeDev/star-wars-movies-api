@@ -47,6 +47,9 @@ La API queda en `http://localhost:3000`.
    | `JWT_EXPIRES_IN_SECONDS`   | Vigencia del token de acceso                                         | `3600`        |
    | `AUTH_RATE_LIMIT`          | Máximo de requests a `sign-up` y `login` por IP en la ventana        | `5`           |
    | `AUTH_RATE_WINDOW_SECONDS` | Ventana del límite anterior                                          | `60`          |
+   | `SWAPI_BASE_URL`           | URL base de la API de Star Wars                                      | `https://swapi.dev/api` |
+   | `SWAPI_TIMEOUT_MS`         | Timeout de cada request a la API externa (mínimo 100)                | `5000`        |
+   | `SYNC_CRON`                | Expresión cron de la sincronización programada (vacío la desactiva)  | `0 3 * * *`   |
    | `ADMIN_EMAIL`              | Email del admin inicial (opcional, va junto con `ADMIN_PASSWORD`)    | -             |
    | `ADMIN_PASSWORD`           | Password del admin inicial, mínimo 8 caracteres                      | -             |
 
@@ -96,6 +99,22 @@ Todas las rutas viven bajo `/api/v1/movies`. Los permisos siguen la consigna:
 - `GET /movies` acepta `page` (por defecto 1), `limit` (por defecto 10, máximo 100), `search` (por título, sin distinguir mayúsculas), `sortBy` (`title`, `releaseDate`, `episodeId`, `createdAt`) y `order` (`asc` o `desc`). Un valor inválido devuelve 400 `VALIDATION_FAILED`. La respuesta trae `data` y `meta` (`page`, `limit`, `total`, `totalPages`).
 - `PATCH` es parcial y exige al menos un campo. Un id inexistente devuelve 404 y un id que no es UUID, 400.
 - `releaseDate` se envía como fecha ISO 8601 (por ejemplo `1977-05-25`).
+
+## Sincronización con Star Wars
+
+Las películas se cargan desde la API pública de Star Wars (`https://swapi.dev/api/films/`, configurable con `SWAPI_BASE_URL`).
+
+- `POST /api/v1/movies/sync` (solo `ADMIN`) ejecuta la sincronización y responde 200 con `{ "created": n, "updated": n }`. Sin token responde 401 y con rol `USER`, 403.
+- Un cron ejecuta el mismo comando (`SYNC_CRON`, por defecto todos los días a las 03:00; un valor vacío lo desactiva). Cada ejecución, manual o por cron, queda registrada en la tabla `SyncRun`.
+- Es idempotente: cada película se identifica por su `url` en la API externa (`externalId`), así que ejecutarlo dos veces no crea duplicados. Las películas creadas a mano no se tocan.
+- Si ya hay una sincronización en curso responde 409 `SYNC_ALREADY_RUNNING`. El control es en memoria y asume una sola instancia de la API (limitación conocida).
+- El cliente externo usa un timeout (`SWAPI_TIMEOUT_MS`), no sigue redirecciones, limita el tamaño de la respuesta, valida los datos que recibe y traduce sus fallas a códigos propios, sin filtrar detalles internos:
+
+  | Falla de la API externa                          | Respuesta                      |
+  | ------------------------------------------------ | ------------------------------ |
+  | Timeout                                          | 504 `EXTERNAL_TIMEOUT`         |
+  | No responde, 5xx o 429                           | 503 `EXTERNAL_UNAVAILABLE`     |
+  | Redirección, 4xx, respuesta inválida o demasiado grande | 502 `EXTERNAL_BAD_RESPONSE` |
 
 ## Errores y trazabilidad
 
