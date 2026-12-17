@@ -1,0 +1,91 @@
+# Star Wars Movies API
+
+API REST en NestJS para gestionar películas, alimentada con la API pública de Star Wars. Todas las rutas de negocio viven bajo `/api/v1`.
+
+> Este README se completa en el último bloque del proyecto (diagrama, endpoints, decisiones y enlace al export de Swagger). Mientras tanto cubre cómo levantar y probar el proyecto en local.
+
+## Requisitos
+
+- Node.js 22
+- Docker (para PostgreSQL, o para levantar todo con `docker compose`)
+
+## Ejecución con Docker
+
+Levanta la API y PostgreSQL. Las migraciones se aplican al arrancar.
+
+```bash
+docker compose up --build
+```
+
+La API queda en `http://localhost:3000`.
+
+## Ejecución en local
+
+1. Instalar dependencias (genera el cliente de Prisma):
+
+   ```bash
+   npm install
+   ```
+
+2. Crear un archivo `.env` en la raíz (nunca se commitea) con estos valores:
+
+   ```dotenv
+   NODE_ENV=development
+   PORT=3000
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/star_wars_movies?schema=public
+   ```
+
+   | Variable       | Descripción                                       | Por defecto   |
+   | -------------- | ------------------------------------------------- | ------------- |
+   | `NODE_ENV`     | `development`, `test` o `production`              | `development` |
+   | `PORT`         | Puerto HTTP                                       | `3000`        |
+   | `DATABASE_URL` | Cadena de conexión a PostgreSQL (obligatoria)     | -             |
+
+   La app valida el entorno al arrancar y falla con un mensaje claro si falta algo.
+
+3. Levantar solo la base y aplicar las migraciones:
+
+   ```bash
+   docker compose up -d db
+   npm run prisma:deploy
+   ```
+
+4. Iniciar la API:
+
+   ```bash
+   npm run start:dev
+   ```
+
+## Documentación
+
+- Swagger: `http://localhost:3000/docs`
+- Catálogo de errores: `GET /api/v1/errors`
+
+## Errores y trazabilidad
+
+Toda respuesta de error tiene la forma:
+
+```json
+{
+  "statusCode": 400,
+  "code": "VALIDATION_FAILED",
+  "message": "One or more fields failed validation.",
+  "details": [{ "field": "email", "messages": ["email must be an email"] }],
+  "traceId": "0b7e7c3e-6a53-4f3c-9d55-2f9d7d6b0a11"
+}
+```
+
+- Los errores 5xx devuelven siempre un mensaje genérico; el detalle va solo al log.
+- Cada respuesta incluye el header `X-Trace-Id`. Si el cliente envía uno válido (8 a 64 caracteres alfanuméricos o guiones) se reutiliza; si no, se genera.
+
+## Pruebas y calidad
+
+```bash
+npm test            # tests unitarios y de endpoints
+npm run test:cov    # con cobertura (falla por debajo del umbral configurado en jest.config.js)
+npm run lint        # ESLint
+npm run format:check
+npm run build
+```
+
+La CI (`.github/workflows/ci.yml`) corre formato, lint, tests con cobertura y build en cada PR.
