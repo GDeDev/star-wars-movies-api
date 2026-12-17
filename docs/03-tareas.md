@@ -4,8 +4,8 @@ Cada bloque es una rama corta desde `main`, un PR y un merge commit. Cada commit
 
 | # | Rama | Contenido | Requisitos | Estado |
 |---|------|-----------|------------|--------|
-| 1 | `docs/spec` | Spec, plan y tareas | Todos | En revisión |
-| 2 | `chore/project-setup` | Proyecto Nest, config validada, `.env.example`, Prisma, Docker (API y Postgres), ESLint y Prettier, CI, bootstrap con versionado `/api/v1`, trace id, filtro global de errores y catálogo de códigos con `GET /api/v1/errors` | P6, P7, P8, P9, P10, P11, P18, R12 (parcial) | Pendiente |
+| 1 | `docs/spec` | Spec, plan y tareas | Todos | Mergeado |
+| 2 | `chore/project-setup` | Proyecto Nest, config validada, `.env.example`, Prisma, Docker (API y Postgres), ESLint y Prettier, CI, bootstrap con versionado `/api/v1`, trace id, filtro global de errores y catálogo de códigos con `GET /api/v1/errors` | P6, P7, P8, P9, P10, P11, P18, R12 (parcial) | En revisión (falta `.env.example`, ver PR) |
 | 3 | `feat/auth` | Usuarios, sign-up, login, JWT, roles, seed del admin, Swagger de auth | R1, R2, R3, P5, P16 | Pendiente |
 | 4 | `feat/movies` | CRUD con CQRS, permisos por rol, paginación, matriz de permisos HTTP, Swagger de movies | R4, R5, R6, R7, R8, P17 | Pendiente |
 | 5 | `feat/star-wars-sync` | Cliente SWAPI robusto, comando de sync, endpoint (ADMIN), cron, idempotencia | R9, P12 | Pendiente |
