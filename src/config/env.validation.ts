@@ -1,11 +1,14 @@
-import { plainToInstance } from 'class-transformer'
+import { plainToInstance, Transform } from 'class-transformer'
 import {
+  IsEmail,
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator'
 
@@ -14,6 +17,10 @@ export enum NodeEnv {
   Test = 'test',
   Production = 'production',
 }
+
+const emptyToUndefined = Transform(({ value }) =>
+  value === '' ? undefined : value,
+)
 
 export class EnvironmentVariables {
   @IsEnum(NodeEnv)
@@ -27,6 +34,33 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   DATABASE_URL!: string
+
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string
+
+  @IsInt()
+  @Min(1)
+  JWT_EXPIRES_IN_SECONDS: number = 3600
+
+  @IsInt()
+  @Min(1)
+  AUTH_RATE_LIMIT: number = 5
+
+  @IsInt()
+  @Min(1)
+  AUTH_RATE_WINDOW_SECONDS: number = 60
+
+  @emptyToUndefined
+  @IsOptional()
+  @IsEmail()
+  ADMIN_EMAIL?: string
+
+  @emptyToUndefined
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  ADMIN_PASSWORD?: string
 }
 
 export function validateEnv(
@@ -42,6 +76,12 @@ export function validateEnv(
       .map((error) => Object.values(error.constraints ?? {}).join(', '))
       .join('; ')
     throw new Error(`Invalid environment configuration: ${problems}`)
+  }
+
+  if (Boolean(env.ADMIN_EMAIL) !== Boolean(env.ADMIN_PASSWORD)) {
+    throw new Error(
+      'Invalid environment configuration: ADMIN_EMAIL and ADMIN_PASSWORD must be set together',
+    )
   }
 
   return env

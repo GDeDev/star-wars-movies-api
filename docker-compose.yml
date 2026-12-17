@@ -21,6 +21,9 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgresql://postgres:postgres@db:5432/star_wars_movies?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-it-before-deploying}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
       - '3000:3000'
     depends_on:

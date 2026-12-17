@@ -26,6 +26,14 @@ export const ERROR_CODES = {
     status: HttpStatus.CONFLICT,
     description: 'The request conflicts with the current state of a resource.',
   },
+  INVALID_CREDENTIALS: {
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'The email or password is incorrect.',
+  },
+  EMAIL_ALREADY_EXISTS: {
+    status: HttpStatus.CONFLICT,
+    description: 'A user with this email already exists.',
+  },
   PAYLOAD_TOO_LARGE: {
     status: HttpStatus.PAYLOAD_TOO_LARGE,
     description: 'The request body exceeds the allowed size.',
@@ -42,11 +50,18 @@ export const ERROR_CODES = {
 
 export type ErrorCode = keyof typeof ERROR_CODES
 
+const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
+  [HttpStatus.BAD_REQUEST]: 'BAD_REQUEST',
+  [HttpStatus.UNAUTHORIZED]: 'UNAUTHORIZED',
+  [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
+  [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
+  [HttpStatus.CONFLICT]: 'CONFLICT',
+  [HttpStatus.PAYLOAD_TOO_LARGE]: 'PAYLOAD_TOO_LARGE',
+  [HttpStatus.TOO_MANY_REQUESTS]: 'RATE_LIMITED',
+}
+
 export function errorCodeForStatus(status: number): ErrorCode {
-  const match = (Object.keys(ERROR_CODES) as ErrorCode[]).find(
-    (code) =>
-      ERROR_CODES[code].status === status && code !== 'VALIDATION_FAILED',
-  )
-  if (match) return match
+  const code = CODE_BY_STATUS[status]
+  if (code) return code
   return status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST'
 }

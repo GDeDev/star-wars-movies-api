@@ -5,6 +5,7 @@ import {
   ApiProperty,
   ApiTags,
 } from '@nestjs/swagger'
+import { Public } from '../auth/decorators'
 import { ERROR_CODES, ErrorCode } from './error-codes'
 
 export class ErrorCodeDto {
@@ -19,6 +20,7 @@ export class ErrorCodeDto {
 }
 
 @ApiTags('errors')
+@Public()
 @Controller('errors')
 export class ErrorsController {
   @Get()
