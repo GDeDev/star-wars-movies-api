@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsUrl,
+  Matches,
   IsString,
   Max,
   Min,
@@ -51,6 +52,23 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   AUTH_RATE_WINDOW_SECONDS: number = 60
+
+  @IsInt()
+  @Min(1)
+  RATE_LIMIT: number = 100
+
+  @IsInt()
+  @Min(1)
+  RATE_WINDOW_SECONDS: number = 60
+
+  @Matches(/^\d+(b|kb|mb)$/i)
+  BODY_LIMIT: string = '100kb'
+
+  /** Comma separated list of allowed origins. CORS stays off when empty. */
+  @emptyToUndefined
+  @IsOptional()
+  @IsString()
+  CORS_ORIGINS?: string
 
   @IsUrl({ require_tld: false, protocols: ['http', 'https'] })
   SWAPI_BASE_URL: string = 'https://swapi.dev/api'

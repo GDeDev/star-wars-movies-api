@@ -9,6 +9,7 @@ describe('errorCodeForStatus', () => {
     [409, 'CONFLICT'],
     [413, 'PAYLOAD_TOO_LARGE'],
     [429, 'RATE_LIMITED'],
+    [503, 'SERVICE_UNAVAILABLE'],
     [500, 'INTERNAL_ERROR'],
   ])('maps status %i to %s', (status, code) => {
     expect(errorCodeForStatus(status)).toBe(code)

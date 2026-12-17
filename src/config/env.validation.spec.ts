@@ -20,6 +20,30 @@ describe('validateEnv', () => {
     expect(env.SYNC_CRON).toBe('0 3 * * *')
   })
 
+  it('applies defaults for the global rate limit, body limit and CORS', () => {
+    const env = validateEnv(validConfig)
+
+    expect(env.RATE_LIMIT).toBe(100)
+    expect(env.RATE_WINDOW_SECONDS).toBe(60)
+    expect(env.BODY_LIMIT).toBe('100kb')
+    expect(env.CORS_ORIGINS).toBeUndefined()
+  })
+
+  it('treats an empty CORS_ORIGINS as not configured', () => {
+    const env = validateEnv({ ...validConfig, CORS_ORIGINS: '' })
+
+    expect(env.CORS_ORIGINS).toBeUndefined()
+  })
+
+  it.each(['100', 'big', '10gb', '-1kb'])(
+    'fails when BODY_LIMIT is %s',
+    (value) => {
+      expect(() => validateEnv({ ...validConfig, BODY_LIMIT: value })).toThrow(
+        'BODY_LIMIT',
+      )
+    },
+  )
+
   it('lets an empty SYNC_CRON disable the scheduled sync', () => {
     expect(validateEnv({ ...validConfig, SYNC_CRON: '' }).SYNC_CRON).toBe('')
   })

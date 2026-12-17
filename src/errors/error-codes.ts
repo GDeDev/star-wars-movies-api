@@ -50,6 +50,10 @@ export const ERROR_CODES = {
     status: HttpStatus.INTERNAL_SERVER_ERROR,
     description: 'An unexpected error occurred.',
   },
+  SERVICE_UNAVAILABLE: {
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    description: 'The service is not ready to handle requests.',
+  },
   EXTERNAL_BAD_RESPONSE: {
     status: HttpStatus.BAD_GATEWAY,
     description: 'The Star Wars API returned an invalid response.',
@@ -74,6 +78,7 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.CONFLICT]: 'CONFLICT',
   [HttpStatus.PAYLOAD_TOO_LARGE]: 'PAYLOAD_TOO_LARGE',
   [HttpStatus.TOO_MANY_REQUESTS]: 'RATE_LIMITED',
+  [HttpStatus.SERVICE_UNAVAILABLE]: 'SERVICE_UNAVAILABLE',
 }
 
 export function errorCodeForStatus(status: number): ErrorCode {
