@@ -3,35 +3,17 @@ import { ConfigModule } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import { Role } from '@prisma/client'
-import { randomUUID } from 'node:crypto'
 import request from 'supertest'
 import { AuthModule } from '../src/auth/auth.module'
 import { Roles } from '../src/auth/decorators'
 import { configureApp } from '../src/bootstrap/configure-app'
-import { AppException } from '../src/errors/app.exception'
 import { ErrorsModule } from '../src/errors/errors.module'
-import { NewUser, User, UserRepository } from '../src/users/user.repository'
+import { UserRepository } from '../src/users/user.repository'
+import { InMemoryUserRepository } from './support/in-memory-repositories'
 
 const JWT_SECRET = 's'.repeat(32)
 const ADMIN = { email: 'admin@example.com', password: 'admin-password' }
 const PASSWORD = 'a-long-password'
-
-class InMemoryUserRepository extends UserRepository {
-  private readonly users = new Map<string, User>()
-
-  async findByEmail(email: string): Promise<User | null> {
-    return this.users.get(email) ?? null
-  }
-
-  async create(user: NewUser): Promise<User> {
-    if (this.users.has(user.email)) {
-      throw new AppException('EMAIL_ALREADY_EXISTS')
-    }
-    const created = { id: randomUUID(), createdAt: new Date(), ...user }
-    this.users.set(user.email, created)
-    return created
-  }
-}
 
 @Controller('protected')
 class ProtectedController {
