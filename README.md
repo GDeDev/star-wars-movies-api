@@ -82,13 +82,20 @@ El detalle completo (esquemas, errores y Bearer auth) está en Swagger.
 
 ## Ejecución con Docker
 
-Levanta la API y PostgreSQL. Las migraciones se aplican al arrancar.
+Levanta la API y PostgreSQL. Las migraciones se aplican al arrancar y, si hay credenciales de admin, se crea el usuario `ADMIN`.
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
 
-La API queda en `http://localhost:3000`.
+La API queda en `http://localhost:3000` y Swagger en `http://localhost:3000/docs`. Docker Compose lee el `.env` de esta carpeta, así que el admin inicial es el de `ADMIN_EMAIL` y `ADMIN_PASSWORD` (en `.env.example`: `admin@example.com` y `change-me-admin-password`). Si el puerto 3000 o el 5432 están ocupados, hay que liberarlos antes.
+
+### Primeros pasos para probarla
+
+1. En Swagger, `POST /api/v1/auth/login` con el admin, copiar el `accessToken` y pegarlo en "Authorize".
+2. `POST /api/v1/movies/sync` carga las películas de Star Wars.
+3. `POST /api/v1/auth/sign-up` crea un usuario regular; con su token, `GET /api/v1/movies/:id` devuelve el detalle (el admin recibe 403, ver [ADR 0001](docs/adr/0001-detalle-de-pelicula-solo-para-user.md)).
 
 ## Ejecución en local
 
@@ -163,7 +170,7 @@ La API queda en `http://localhost:3000`.
 - Los usuarios `ADMIN` salen únicamente del seed: si `ADMIN_EMAIL` y `ADMIN_PASSWORD` están definidos, la app crea ese admin al arrancar si todavía no existe (no modifica uno existente).
 - `sign-up` y `login` tienen un límite de requests por IP más bajo que el resto (`AUTH_RATE_LIMIT` por `AUTH_RATE_WINDOW_SECONDS`). Al superarlo responden 429 `RATE_LIMITED` con el header `Retry-After`.
 
-Con Docker, el admin y el secreto se pasan por entorno: `ADMIN_EMAIL=... ADMIN_PASSWORD=... JWT_SECRET=... docker compose up --build`. Si no se define `JWT_SECRET`, compose usa un valor solo para desarrollo.
+Con Docker, el admin y el secreto salen del `.env` o de variables de entorno (`ADMIN_EMAIL=... ADMIN_PASSWORD=... JWT_SECRET=... docker compose up --build`). Si no se define `JWT_SECRET`, compose usa un valor solo para desarrollo.
 
 ## Películas
 
