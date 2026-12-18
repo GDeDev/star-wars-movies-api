@@ -59,19 +59,19 @@ sequenceDiagram
 
 ## Endpoints
 
-| Método y ruta                  | Acceso     | Descripción                              |
-| ------------------------------ | ---------- | ---------------------------------------- |
-| `POST /api/v1/auth/sign-up`    | Público    | Registro (siempre con rol `USER`)        |
-| `POST /api/v1/auth/login`      | Público    | Login, devuelve el JWT                   |
-| `GET /api/v1/movies`           | Público    | Lista paginada                           |
-| `GET /api/v1/movies/:id`       | `USER`     | Detalle                                  |
-| `POST /api/v1/movies`          | `ADMIN`    | Crear                                    |
-| `PATCH /api/v1/movies/:id`     | `ADMIN`    | Actualizar                               |
-| `DELETE /api/v1/movies/:id`    | `ADMIN`    | Eliminar                                 |
-| `POST /api/v1/movies/sync`     | `ADMIN`    | Sincronizar con la API de Star Wars      |
-| `GET /api/v1/movies/sync/history` | `ADMIN` | Historial de sincronizaciones            |
-| `GET /api/v1/errors`           | Público    | Catálogo de códigos de error             |
-| `GET /health`                  | Público    | Estado de la app y de la base            |
+| Método y ruta                     | Acceso  | Descripción                         |
+| --------------------------------- | ------- | ----------------------------------- |
+| `POST /api/v1/auth/sign-up`       | Público | Registro (siempre con rol `USER`)   |
+| `POST /api/v1/auth/login`         | Público | Login, devuelve el JWT              |
+| `GET /api/v1/movies`              | Público | Lista paginada                      |
+| `GET /api/v1/movies/:id`          | `USER`  | Detalle                             |
+| `POST /api/v1/movies`             | `ADMIN` | Crear                               |
+| `PATCH /api/v1/movies/:id`        | `ADMIN` | Actualizar                          |
+| `DELETE /api/v1/movies/:id`       | `ADMIN` | Eliminar                            |
+| `POST /api/v1/movies/sync`        | `ADMIN` | Sincronizar con la API de Star Wars |
+| `GET /api/v1/movies/sync/history` | `ADMIN` | Historial de sincronizaciones       |
+| `GET /api/v1/errors`              | Público | Catálogo de códigos de error        |
+| `GET /health`                     | Público | Estado de la app y de la base       |
 
 El detalle completo (esquemas, errores y Bearer auth) está en Swagger.
 
@@ -115,24 +115,24 @@ La API queda en `http://localhost:3000`.
    ADMIN_PASSWORD=cambiar-esta-password
    ```
 
-   | Variable                   | Descripción                                                          | Por defecto   |
-   | -------------------------- | -------------------------------------------------------------------- | ------------- |
-   | `NODE_ENV`                 | `development`, `test` o `production`                                 | `development` |
-   | `PORT`                     | Puerto HTTP                                                          | `3000`        |
-   | `DATABASE_URL`             | Cadena de conexión a PostgreSQL (obligatoria)                        | -             |
-   | `JWT_SECRET`               | Secreto para firmar los JWT, mínimo 32 caracteres (obligatoria)      | -             |
-   | `JWT_EXPIRES_IN_SECONDS`   | Vigencia del token de acceso                                         | `3600`        |
-   | `AUTH_RATE_LIMIT`          | Máximo de requests a `sign-up` y `login` por IP en la ventana        | `5`           |
-   | `AUTH_RATE_WINDOW_SECONDS` | Ventana del límite anterior                                          | `60`          |
-   | `RATE_LIMIT`               | Máximo de requests por IP en la ventana (todas las rutas)            | `100`         |
-   | `RATE_WINDOW_SECONDS`      | Ventana del rate limit global                                        | `60`          |
-   | `BODY_LIMIT`               | Tamaño máximo del body (`100kb`, `1mb`, ...)                         | `100kb`       |
-   | `CORS_ORIGINS`             | Orígenes permitidos por CORS, separados por coma (vacío: CORS off)   | -             |
-   | `SWAPI_BASE_URL`           | URL base de la API de Star Wars                                      | `https://swapi.dev/api` |
-   | `SWAPI_TIMEOUT_MS`         | Timeout de cada request a la API externa (mínimo 100)                | `5000`        |
-   | `SYNC_CRON`                | Expresión cron de la sincronización programada (vacío la desactiva)  | `0 3 * * *`   |
-   | `ADMIN_EMAIL`              | Email del admin inicial (opcional, va junto con `ADMIN_PASSWORD`)    | -             |
-   | `ADMIN_PASSWORD`           | Password del admin inicial, mínimo 8 caracteres                      | -             |
+   | Variable                   | Descripción                                                         | Por defecto             |
+   | -------------------------- | ------------------------------------------------------------------- | ----------------------- |
+   | `NODE_ENV`                 | `development`, `test` o `production`                                | `development`           |
+   | `PORT`                     | Puerto HTTP                                                         | `3000`                  |
+   | `DATABASE_URL`             | Cadena de conexión a PostgreSQL (obligatoria)                       | -                       |
+   | `JWT_SECRET`               | Secreto para firmar los JWT, mínimo 32 caracteres (obligatoria)     | -                       |
+   | `JWT_EXPIRES_IN_SECONDS`   | Vigencia del token de acceso                                        | `3600`                  |
+   | `AUTH_RATE_LIMIT`          | Máximo de requests a `sign-up` y `login` por IP en la ventana       | `5`                     |
+   | `AUTH_RATE_WINDOW_SECONDS` | Ventana del límite anterior                                         | `60`                    |
+   | `RATE_LIMIT`               | Máximo de requests por IP en la ventana (todas las rutas)           | `100`                   |
+   | `RATE_WINDOW_SECONDS`      | Ventana del rate limit global                                       | `60`                    |
+   | `BODY_LIMIT`               | Tamaño máximo del body (`100kb`, `1mb`, ...)                        | `100kb`                 |
+   | `CORS_ORIGINS`             | Orígenes permitidos por CORS, separados por coma (vacío: CORS off)  | -                       |
+   | `SWAPI_BASE_URL`           | URL base de la API de Star Wars                                     | `https://swapi.dev/api` |
+   | `SWAPI_TIMEOUT_MS`         | Timeout de cada request a la API externa (mínimo 100)               | `5000`                  |
+   | `SYNC_CRON`                | Expresión cron de la sincronización programada (vacío la desactiva) | `0 3 * * *`             |
+   | `ADMIN_EMAIL`              | Email del admin inicial (opcional, va junto con `ADMIN_PASSWORD`)   | -                       |
+   | `ADMIN_PASSWORD`           | Password del admin inicial, mínimo 8 caracteres                     | -                       |
 
    La app valida el entorno al arrancar y falla con un mensaje claro si falta algo.
 
@@ -152,6 +152,7 @@ La API queda en `http://localhost:3000`.
 ## Documentación
 
 - Swagger UI: `http://localhost:3000/docs` (con la API levantada). Para probar las rutas protegidas, hacer login y pegar el token en "Authorize".
+- Para Postman o Insomnia: importar `http://localhost:3000/docs-json` (el documento OpenAPI que genera Swagger).
 - Catálogo de errores: `GET /api/v1/errors`
 
 ## Autenticación y roles
@@ -168,13 +169,13 @@ Con Docker, el admin y el secreto se pasan por entorno: `ADMIN_EMAIL=... ADMIN_P
 
 Todas las rutas viven bajo `/api/v1/movies`. Los permisos siguen la consigna:
 
-| Ruta                | Quién puede                | Sin permiso             |
-| ------------------- | -------------------------- | ----------------------- |
-| `GET /movies`       | Público (la consigna no lo restringe) | -            |
-| `GET /movies/:id`   | Solo rol `USER`            | 401 sin token, 403 `ADMIN` |
-| `POST /movies`      | Solo `ADMIN`               | 401 sin token, 403 `USER`  |
-| `PATCH /movies/:id` | Solo `ADMIN`               | 401 sin token, 403 `USER`  |
-| `DELETE /movies/:id`| Solo `ADMIN` (responde 204) | 401 sin token, 403 `USER` |
+| Ruta                 | Quién puede                           | Sin permiso                |
+| -------------------- | ------------------------------------- | -------------------------- |
+| `GET /movies`        | Público (la consigna no lo restringe) | -                          |
+| `GET /movies/:id`    | Solo rol `USER`                       | 401 sin token, 403 `ADMIN` |
+| `POST /movies`       | Solo `ADMIN`                          | 401 sin token, 403 `USER`  |
+| `PATCH /movies/:id`  | Solo `ADMIN`                          | 401 sin token, 403 `USER`  |
+| `DELETE /movies/:id` | Solo `ADMIN` (responde 204)           | 401 sin token, 403 `USER`  |
 
 - El detalle es solo para `USER`, tal como lo dice la consigna ("Usuarios Regulares"): un `ADMIN` recibe 403.
 - `GET /movies` acepta `page` (por defecto 1), `limit` (por defecto 10, máximo 100), `search` (por título, sin distinguir mayúsculas), `sortBy` (`title`, `releaseDate`, `episodeId`, `createdAt`) y `order` (`asc` o `desc`). Un valor inválido devuelve 400 `VALIDATION_FAILED`. La respuesta trae `data` y `meta` (`page`, `limit`, `total`, `totalPages`).
@@ -192,10 +193,10 @@ Las películas se cargan desde la API pública de Star Wars (`https://swapi.dev/
 - Si ya hay una sincronización en curso responde 409 `SYNC_ALREADY_RUNNING`. El control es en memoria y asume una sola instancia de la API (limitación conocida).
 - El cliente externo usa un timeout (`SWAPI_TIMEOUT_MS`), no sigue redirecciones, limita el tamaño de la respuesta, valida los datos que recibe y traduce sus fallas a códigos propios, sin filtrar detalles internos:
 
-  | Falla de la API externa                          | Respuesta                      |
-  | ------------------------------------------------ | ------------------------------ |
-  | Timeout                                          | 504 `EXTERNAL_TIMEOUT`         |
-  | No responde, 5xx o 429                           | 503 `EXTERNAL_UNAVAILABLE`     |
+  | Falla de la API externa                                 | Respuesta                   |
+  | ------------------------------------------------------- | --------------------------- |
+  | Timeout                                                 | 504 `EXTERNAL_TIMEOUT`      |
+  | No responde, 5xx o 429                                  | 503 `EXTERNAL_UNAVAILABLE`  |
   | Redirección, 4xx, respuesta inválida o demasiado grande | 502 `EXTERNAL_BAD_RESPONSE` |
 
 ## Seguridad HTTP y health check
