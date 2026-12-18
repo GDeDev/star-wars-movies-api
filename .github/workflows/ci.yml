@@ -8,6 +8,22 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci
     steps:
       - uses: actions/checkout@v4
 
@@ -20,8 +36,9 @@ jobs:
 
       - name: Validate Prisma schema
         run: npx prisma validate
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ci
+
+      - name: Apply migrations to a clean database
+        run: npx prisma migrate deploy
 
       - run: npm run format:check
       - run: npm run lint
@@ -30,4 +47,3 @@ jobs:
         run: npm run test:cov
 
       - run: npm run build
-
