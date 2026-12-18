@@ -26,7 +26,7 @@ El proyecto se construyó con un asistente de IA (Claude Code) trabajando bajo d
 
 - Tests unitarios por handler y guard, y tests HTTP con una matriz de permisos por ruta y rol (`npm test`).
 - Umbral de cobertura en `jest.config.js`.
-- CI en cada PR: formato, lint, tests con cobertura, build y verificación de que `docs/openapi.json` está al día.
+- CI en cada PR: formato, lint, tests con cobertura y build.
 - Revisión humana de cada PR antes del merge.
 - Auditoría final contra la consigna (ver `docs/03-tareas.md`).
 

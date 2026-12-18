@@ -152,7 +152,6 @@ La API queda en `http://localhost:3000`.
 ## Documentación
 
 - Swagger UI: `http://localhost:3000/docs` (con la API levantada). Para probar las rutas protegidas, hacer login y pegar el token en "Authorize".
-- Export OpenAPI: [`docs/openapi.json`](docs/openapi.json), importable en Postman o Insomnia. Se regenera con `npm run docs:openapi` y la CI falla si quedó desactualizado.
 - Catálogo de errores: `GET /api/v1/errors`
 
 ## Autenticación y roles
@@ -234,4 +233,4 @@ npm run format:check
 npm run build
 ```
 
-La CI (`.github/workflows/ci.yml`) corre formato, lint, tests con cobertura, build y la verificación de `docs/openapi.json` en cada PR.
+La CI (`.github/workflows/ci.yml`) corre formato, lint, tests con cobertura y build en cada PR.

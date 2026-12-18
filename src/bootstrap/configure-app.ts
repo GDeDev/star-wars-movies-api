@@ -1,6 +1,6 @@
 import { INestApplication, VersioningType } from '@nestjs/common'
 import { NestExpressApplication } from '@nestjs/platform-express'
-import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger'
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { AllExceptionsFilter } from '../errors/all-exceptions.filter'
 import { traceIdMiddleware } from '../errors/trace-id.middleware'
 import { applyHardening, HardeningOptions } from './http-hardening'
@@ -25,19 +25,13 @@ export function configureApp(
   app.useGlobalFilters(new AllExceptionsFilter())
 }
 
-export function buildSwaggerConfig(): Omit<OpenAPIObject, 'paths'> {
-  return new DocumentBuilder()
+export function configureSwagger(app: INestApplication): void {
+  const config = new DocumentBuilder()
     .setTitle('Star Wars Movies API')
     .setDescription('API REST para gestionar películas de Star Wars.')
     .setVersion('1.0')
     .addBearerAuth()
     .build()
-}
 
-export function configureSwagger(app: INestApplication): void {
-  SwaggerModule.setup(
-    'docs',
-    app,
-    SwaggerModule.createDocument(app, buildSwaggerConfig()),
-  )
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config))
 }

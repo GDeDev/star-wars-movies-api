@@ -11,7 +11,7 @@
 | Cron | `@nestjs/schedule` | Dispara el mismo comando de sync que el endpoint |
 | Cliente HTTP | `@nestjs/axios` | Se mockea fácil en tests |
 | Validación | `class-validator` + `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`) | Evita campos no esperados, como un rol en el sign-up |
-| Docs | `@nestjs/swagger` en `/docs` + export a `docs/openapi.json` | R11 |
+| Docs | `@nestjs/swagger` en `/docs` | R11 |
 | Seguridad | `helmet`, `@nestjs/throttler` | P2 |
 | Health | `@nestjs/terminus` | P3 |
 | Tests | Jest + Supertest | Unitarios por handler y guard; matriz de permisos HTTP |
