@@ -4,7 +4,8 @@ RUN apk add --no-cache openssl
 
 COPY package*.json ./
 COPY prisma ./prisma
-RUN npm ci
+# Prisma downloads its engines in postinstall; retry in case the network drops.
+RUN npm ci || npm ci || npm ci
 
 COPY tsconfig*.json nest-cli.json ./
 COPY src ./src
