@@ -14,6 +14,8 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "test": "jest",
     "test:cov": "jest --coverage",
+    "docs:openapi": "nest build && node scripts/export-openapi.js",
+    "docs:openapi:check": "nest build && node scripts/export-openapi.js --check",
     "postinstall": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy"
