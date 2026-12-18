@@ -18,7 +18,7 @@ Todas las rutas de negocio viven bajo `/api/v1`. `/health` y la documentación q
 | R8 | Eliminar película | `DELETE /api/v1/movies/:id` solo ADMIN. 404 si no existe. |
 | R9 | Sincronización con Star Wars | `POST /api/v1/movies/sync` (solo ADMIN) y un cron periódico sincronizan las películas de la API pública sin duplicar (idempotente). Ambos ejecutan el mismo comando. El endpoint responde 200 con las cantidades creadas y actualizadas; si ya hay un sync en curso responde 409 `SYNC_ALREADY_RUNNING`. |
 | R10 | Pruebas unitarias | Cubren la lógica de negocio (handlers), la restricción de acceso (guards) y los endpoints: una matriz de permisos a nivel HTTP verifica 200/201, 401 y 403 por cada ruta y rol. La API externa se mockea. |
-| R11 | Documentación | Swagger en `/docs` con todos los endpoints, esquemas, errores y Bearer auth. Se exporta a `docs/openapi.json` (importable en Postman) y el README enlaza ambos. Sin documentación el trabajo se considera incompleto, así que se actualiza en cada PR. |
+| R11 | Documentación | Swagger en `/docs` con todos los endpoints, esquemas, errores y Bearer auth. El README enlaza la documentación. Sin documentación el trabajo se considera incompleto, así que se actualiza en cada PR. |
 | R12 | Instrucciones | El README explica cómo ejecutar y probar en local, probado desde un clon limpio. |
 | R13 | Repositorio público | El repo en GitHub es público y no contiene secretos, `.env`, `dist` ni `node_modules`. |
 

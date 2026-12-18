@@ -31,5 +31,3 @@ jobs:
 
       - run: npm run build
 
-      - name: Check docs/openapi.json is up to date
-        run: node scripts/export-openapi.js --check
